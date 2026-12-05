@@ -310,5 +310,23 @@ window.COURTPASS_DATA = {
       about: "Fifteen clay courts mapped together on South Federal Street. The only clay bank in this city set.",
       source: "OpenStreetMap maps 15 pitches tagged clay at South Federal Street in Washington Park. Access, lights, and a club name were not tagged. Treat the operator as unverified."
     }
+  ],
+  players: [
+    { id: "priya", name: "Priya Shah", ntrp: 4.0, styles: ["baseline"], formats: ["singles"], facilityId: "grant-park", hood: "The Loop", windows: [{ dow: 1, start: 13, end: 17 }], line: "Heavy topspin, stays back, wants points not social hits." },
+    { id: "evan", name: "Evan Cho", ntrp: 4.0, styles: ["baseline"], formats: ["singles"], facilityId: "maggie-daley", hood: "The Loop", windows: [{ dow: 1, start: 14, end: 18 }, { dow: 3, start: 17, end: 20 }], line: "Crosscourt rally, then a change of pace. League regular." },
+    { id: "mei", name: "Mei Lang", ntrp: 4.0, styles: ["baseline"], formats: ["singles"], facilityId: "jackson-columbia", hood: "Hyde Park", windows: [{ dow: 1, start: 12, end: 16 }, { dow: 5, start: 9, end: 12 }], line: "Deep returns. Happiest from behind the baseline." },
+    { id: "luis", name: "Luis Ortega", ntrp: 4.5, styles: ["baseline", "all-court"], formats: ["singles"], facilityId: "waveland", hood: "Lake View", windows: [{ dow: 1, start: 14, end: 17 }, { dow: 6, start: 9, end: 12 }], line: "A half-level up. Directs the point, still likes a long baseline exchange." },
+    { id: "andre", name: "Andre Walsh", ntrp: 4.0, styles: ["serve-volley"], formats: ["singles"], facilityId: "uic", hood: "Near West Side", windows: [{ dow: 1, start: 15, end: 19 }], line: "First serve, then in. Not a baseline day." },
+    { id: "dana", name: "Dana Brooks", ntrp: 3.5, styles: ["baseline"], formats: ["singles", "doubles"], facilityId: "oz-park", hood: "Lincoln Park", windows: [{ dow: 0, start: 9, end: 13 }, { dow: 6, start: 9, end: 13 }], line: "Consistent rally ball. Weekends." },
+    { id: "jordan", name: "Jordan Pell", ntrp: 4.0, styles: ["baseline"], formats: ["doubles"], facilityId: "humboldt", hood: "Humboldt Park", windows: [{ dow: 1, start: 14, end: 17 }], line: "Doubles only. Poaches, then recovers." },
+    { id: "chris", name: "Chris Adeyemi", ntrp: 4.5, styles: ["baseline"], formats: ["singles"], facilityId: "mcfetridge", hood: "Irving Park", windows: [{ dow: 1, start: 17, end: 21 }, { dow: 4, start: 17, end: 21 }], line: "Indoor evenings. Patient, then attacks the short ball." }
+  ],
+  coaches: [
+    { id: "sophie", name: "Sophie Grant", ntrp: "4.5", rate: 55, hood: "Lake View", facilityId: "oz-park", goals: ["shot"], shots: ["Backhand volley", "Forehand volley", "Overhead"], events: [], handles: ["price", "yelling", "short", "novideo"], line: "Feeds, then a live ball. Forty-five minutes is enough. Quiet court." },
+    { id: "elena", name: "Elena Reyes", ntrp: "5.0", rate: 95, hood: "Lincoln Park", facilityId: "oz-park", goals: ["shot", "game"], shots: ["Backhand volley", "Forehand volley", "Approach shot", "Topspin backhand"], events: [], handles: ["yelling", "novideo"], line: "Builds one shot until it shows up in a point. No shouting." },
+    { id: "ruth", name: "Ruth Adler", ntrp: "5.0", rate: 80, hood: "Rogers Park", facilityId: "waveland", goals: ["event", "shot"], shots: ["Return of serve", "Topspin backhand"], events: ["Over 40", "Over 50", "Over 60"], handles: ["yelling", "novideo", "price"], line: "Age-group match play. Patterns for the over-40 and over-50 draws." },
+    { id: "marcus", name: "Marcus Hale", ntrp: "5.5", rate: 120, hood: "Hyde Park", facilityId: "jackson-columbia", goals: ["event", "league"], shots: ["Return of serve", "Kick serve"], events: ["Over 40", "NTRP league flight", "Club championship"], handles: ["matchplay"], line: "Point construction for a flight you mean to win. Match charts, not baskets." },
+    { id: "ben", name: "Ben Ortiz", ntrp: "5.0", rate: 70, hood: "Pilsen", facilityId: "mckinley", goals: ["league", "game"], shots: ["Kick serve", "Return of serve", "Topspin backhand"], events: ["NTRP league flight"], handles: ["price", "weekends"], line: "League nights and Saturday clinics. Good if you want a group around the lesson." },
+    { id: "kim", name: "Andre Kim", ntrp: "6.0", rate: 150, hood: "West Loop", facilityId: "katrina", goals: ["game", "event"], shots: ["Kick serve", "Approach shot", "Return of serve"], events: ["Club championship", "NTRP league flight", "Over 40"], handles: ["matchplay", "video"], line: "High-pressure reps and video. Loud on purpose. Not a first lesson." }
   ]
 };

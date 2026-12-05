@@ -14,6 +14,7 @@ const overlay = document.getElementById("overlay");
 const toasts = document.getElementById("toasts");
 const MQ = window.matchMedia("(max-width: 860px)");
 let booted = false;
+let lastRoute = "";
 let state;
 
 function esc(s) {
@@ -245,23 +246,34 @@ function go(hash) {
   if (location.hash !== hash) location.hash = hash;
   render();
 }
+function blaze() {
+  const el = document.getElementById("blaze");
+  if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  el.classList.remove("run");
+  void el.offsetWidth;
+  el.classList.add("run");
+}
 function stashForm() {
   const pay = document.getElementById("payform");
   if (pay) state.cardDraft = Object.fromEntries(new FormData(pay));
   const enroll = document.getElementById("enrollform");
   if (enroll) state.draft = Object.assign({}, state.draft, Object.fromEntries(new FormData(enroll)));
+  const askForm = document.getElementById("askform");
+  if (askForm && state.ask && askForm.text) state.ask.text = askForm.text.value;
+  const coachForm = document.getElementById("coachform");
+  if (coachForm && state.coach && coachForm.custom) state.coach.custom = coachForm.custom.value;
 }
 
 function shell(body) {
   const r = route();
-  const tabs = [["courts", "Courts"], ["passes", "Passes"], ["scan", "Scan"], ["balls", "Balls"], ["rewards", "Rewards"]];
-  const side = [["courts", "Courts"], ["passes", "Passes"], ["scan", "Scan in"], ["balls", "Ball locker"], ["rewards", "Break Point"], ["enroll", "Enroll courts"], ["about", "About"]];
+  const tabs = [["courts", "Courts"], ["match", "Match"], ["coach", "Coach"], ["passes", "Passes"], ["more", "More"]];
+  const side = [["courts", "Courts"], ["match", "Player Match"], ["coach", "Find a coach"], ["passes", "Passes"], ["scan", "Scan in"], ["balls", "Ball locker"], ["rewards", "Break Point"], ["enroll", "Enroll courts"], ["about", "About"]];
   return `
     <div class="shell">
       <aside class="side">
         <a class="brand" href="#/courts"><span class="mark" aria-hidden="true">★</span><span><span class="word">COURTPASS</span><small>A USTA prototype</small></span></a>
         <div class="cityline"><i class="dot"></i><div><strong>Chicago</strong><span>USTA Midwest</span></div></div>
-        <nav>${side.map(([id, label]) => `<a class="${(r.name === id || (id === "courts" && r.name === "court") || (id === "passes" && r.name === "pass")) ? "on" : ""}" href="#/${id}">${esc(label)}</a>`).join("")}</nav>
+        <nav>${side.map(([id, label]) => `<a class="${(r.name === id || (id === "courts" && (r.name === "court" || r.name === "pay")) || (id === "passes" && r.name === "pass")) ? "on" : ""}" href="#/${id}">${esc(label)}</a>`).join("")}</nav>
         <div class="player">
           <strong>Casey Morgan</strong>
           <em>NTRP 4.0 · USTA Midwest</em>
@@ -278,7 +290,11 @@ function shell(body) {
         ${body}
       </section>
     </div>
-    <nav class="tabbar">${tabs.map(([id, label]) => `<a class="${r.name === id ? "on" : ""}" href="#/${id}"><b></b>${esc(label)}</a>`).join("")}</nav>`;
+    <nav class="tabbar">${tabs.map(([id, label]) => {
+      const moreOn = ["more", "scan", "balls", "rewards", "enroll", "about"].includes(r.name);
+      const on = id === "more" ? moreOn : id === "courts" ? (r.name === "courts" || r.name === "court" || r.name === "pay") : id === "passes" ? (r.name === "passes" || r.name === "pass") : r.name === id;
+      return `<a class="${on ? "on" : ""}" href="#/${id}"><b></b>${esc(label)}</a>`;
+    }).join("")}</nav>`;
 }
 
 function cardHTML(f) {
@@ -306,14 +322,14 @@ function mapSVG(list) {
   const shore = [[42.03, -87.67], [41.98, -87.655], [41.95, -87.638], [41.92, -87.628], [41.89, -87.612], [41.86, -87.608], [41.82, -87.59], [41.78, -87.572], [41.75, -87.54], [41.71, -87.525], [41.68, -87.52]];
   const lake = shore.map(([lat, lon]) => X(lon).toFixed(1) + "," + Y(lat).toFixed(1)).join(" ") + ` ${W},${H} ${W},0`;
   const dots = list.map((f) => {
-    const fill = f.local ? "#e31837" : f.setting === "Indoor" ? "#06143f" : "#0c3f86";
-    return `<a href="#/court/${esc(f.id)}"><circle cx="${X(f.lon).toFixed(1)}" cy="${Y(f.lat).toFixed(1)}" r="${f.id === "waveland" ? 9 : 6}" fill="${fill}" stroke="#fff" stroke-width="2"><title>${esc(f.name)}</title></circle></a>`;
+    const fill = f.local ? "#ffd400" : f.setting === "Indoor" ? "#0b1f8f" : "#1a3cb8";
+    return `<a href="#/court/${esc(f.id)}"><circle cx="${X(f.lon).toFixed(1)}" cy="${Y(f.lat).toFixed(1)}" r="${f.id === "waveland" ? 9 : 6}" fill="${fill}" stroke="${f.local ? "#0b1f8f" : "#fff"}" stroke-width="2"><title>${esc(f.name)}</title></circle></a>`;
   }).join("");
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of CourtPass banks in Chicago">
     <rect width="${W}" height="${H}" fill="#e7eef6"/>
     <polygon points="${lake}" fill="#8ec8ef"/>
     <text x="20" y="36" fill="#5c6b82" font-size="22" font-family="Futura, Avenir Next, sans-serif">CHICAGO</text>
-    <text x="${W - 18}" y="120" text-anchor="end" fill="#06143f" font-size="18" opacity="0.75">Lake Michigan</text>
+    <text x="${W - 18}" y="120" text-anchor="end" fill="#0b1f8f" font-size="18" opacity="0.75">Lake Michigan</text>
     ${dots}
   </svg>`;
 }
@@ -330,9 +346,9 @@ function viewCourts() {
       <div class="courtart" aria-hidden="true"></div>
       <div class="ball" aria-hidden="true"></div>
       <div class="hero-actions">
+        <a class="btn" href="#/match">Find a hit</a>
+        <a class="btn ghost" href="#/coach">Find a coach</a>
         <a class="btn white" href="#/court/waveland">Start at Waveland</a>
-        <a class="btn ghost" href="#/enroll">Enroll a court</a>
-        <button class="btn ghost" type="button" data-act="show-intro">How the demo works</button>
       </div>
     </section>
     ${winter ? `<div class="banner">December in Chicago. A lot of outdoor nets come down for winter, and Maggie Daley Park has posted November dates for taking nets down. Reserve, pay, and scan still run here so you can demo the season.</div>` : ""}
@@ -386,7 +402,7 @@ function viewCourt() {
       return `<tr><td class="time">${hourLabel(h)}</td>${cells}</tr>`;
     }).join("");
     sheet = `<div class="sheetwrap"><table class="sheet">${head}${body}</table></div>
-      <div class="legend"><span><i class="swatch" style="background:#e5f6ec"></i>Open</span><span><i class="swatch" style="background:#06143f"></i>Your hold</span><span><i class="swatch" style="background:#d5deea"></i>Taken</span><span>✦ lighted court</span></div>
+      <div class="legend"><span><i class="swatch" style="background:#e5f6ec"></i>Open</span><span><i class="swatch" style="background:#0b1f8f"></i>Your hold</span><span><i class="swatch" style="background:#d5deea"></i>Taken</span><span>✦ lighted court</span></div>
       <p class="meta">Swipe sideways for every court. Play starts on the hour.</p>`;
   }
   const q = picked ? quote(f, picked, state.member) : null;
@@ -463,6 +479,7 @@ function viewPay() {
         <h2>${esc(f.name)}</h2>
         <p>Court ${state.order.court} · ${esc(prettyDate(state.order.date))}<br>${esc(rangeLabel(state.order.start, state.order.duration))}</p>
         ${f.hopper ? `<label><input type="checkbox" data-act="hopper" ${state.order.hopper ? "checked" : ""}> Add the hopper · $5</label>` : ""}
+        ${state.order.opponent ? `<p>With ${esc(state.order.opponent)} · ${state.order.minutes} min · ${esc(state.order.style)} ${esc(state.order.format)}</p>` : ""}
         <p class="meta">You'll earn ${50 * state.order.duration} Break Point for the booking, and 120 more when you scan in.</p>
         <label><input type="checkbox" data-act="toggle-member" ${state.member ? "checked" : ""}> I have a USTA membership</label>
       </aside>
@@ -489,6 +506,7 @@ function viewPass() {
         <p class="kicker">CourtPass · Chicago</p>
         <h2>${esc(b.facilityName)}</h2>
         <p>Court ${b.court} · ${esc(prettyDate(b.date))} · ${esc(rangeLabel(b.start, b.duration))}</p>
+        ${b.opponent ? `<p>With ${esc(b.opponent)} · NTRP ${Number(b.ntrp).toFixed(1)} · ${esc(b.style)} ${esc(b.format)} · ${b.minutes} min inside this hold</p>` : ""}
         <div class="pinboxes" aria-label="Gate PIN ${esc(b.pin)}">${pins}</div>
         <p class="meta">Enter the PIN and then #. In the real program the code wakes about 15 minutes before you play. Here it works as soon as you scan.</p>
         <canvas class="qr" width="336" height="336" data-seed="${esc(b.id)}" aria-label="Pass code"></canvas>
@@ -714,7 +732,9 @@ function viewAbout() {
     <h1>CourtPass, Chicago</h1>
     <p>This is a working demo in the spirit of Tennis Australia's Book a Court: pick a court and an hour, pay if a fee is due, and get a gate PIN. CourtPass adds a scan at the gate, a ball locker, Break Point, and a way for a facility to enroll one court or a set.</p>
     <h2>Design</h2>
-    <p>Navy is PMS 282, printed as #06143F in USTA style guides. Sky is PMS 292, #67B2E8, from the same guides. The action red follows the long-used USTA red. Type is Futura and Avenir Next, set like an American sports wordmark. The mark is original. It is not the USTA emblem. Chicago is in USTA Midwest, whose league color is chartreuse.</p>
+    <p>The screen is blue, yellow, and white, the colors claimed for the US Open mark. Blue here is #0B1F8F and yellow is #FFD400, from published readings of that mark, not from a brand-standards PDF. The star on the ball is original. It is not the US Open flame and it is not the USTA emblem. Type is Futura and Avenir Next. An earlier build used USTA navy #06143F, the published PMS 282 figure. Chicago is USTA Midwest. The small chartreuse chip is that section color, named chartreuse without an official hex.</p>
+    <h2>A hit, or a coach</h2>
+    <p>Player Match and Find a Coach read a sentence on this phone. The words are not sent to a model. The reader looks for a day, a clock, a length, a park, singles or doubles, a style, a shot, or an event such as over 40. Every field can still be set by hand. The players and coaches are a sample list for the demo.</p>
     <h2>Money</h2>
     <p>Nothing is charged. Guest reservations on outdoor Park District courts are a demonstration $12 an hour. USTA member reservations on those courts are $0. Lights are $6 an hour after 5 PM where the court is lighted. McFetridge uses the published winter rate of $30 an hour, and the published $5 hopper. Most Chicago Park District outdoor courts are free if you walk up and a court is open. The fee here is the reservation that holds the court and opens the gate.</p>
     <h2>Courts</h2>
@@ -751,9 +771,13 @@ function renderBody() {
   if (r.name === "pay" && !state.order && params.get("demo") === "pay") {
     state.order = { facilityId: "waveland", court: 4, date: state.date, start: 9, duration: 1, hopper: false };
   }
-  const views = { courts: viewCourts, court: viewCourt, pay: viewPay, pass: viewPass, passes: viewPasses, scan: viewScan, balls: viewBalls, rewards: viewRewards, enroll: viewEnroll, about: viewAbout, selftest: viewSelf };
+  const views = { courts: viewCourts, court: viewCourt, pay: viewPay, pass: viewPass, passes: viewPasses, scan: viewScan, balls: viewBalls, rewards: viewRewards, enroll: viewEnroll, about: viewAbout, match: viewMatch, coach: viewCoach, more: viewMore, selftest: viewSelf };
   const view = views[r.name] || viewCourts;
+  const routeKey = r.name + "/" + r.id;
+  const routeChanged = routeKey !== lastRoute;
+  lastRoute = routeKey;
   app.innerHTML = shell(view());
+  if (routeChanged) blaze();
   requestAnimationFrame(() => {
     drawCodes();
     document.querySelectorAll(".gatebox.arm").forEach((el) => el.classList.add("open"));
@@ -787,7 +811,7 @@ function drawCodes() {
     const cell = (size - pad * 2) / n;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = "#06143f";
+    ctx.fillStyle = "#0b1f8f";
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (cells[y][x]) ctx.fillRect(pad + x * cell, pad + y * cell, cell - 0.6, cell - 0.6);
   });
 }
@@ -959,6 +983,8 @@ function paySubmit(wallet) {
     state.bookings.unshift({
       id, facilityId: f.id, facilityName: f.name, address: f.address,
       court: order.court, date: order.date, start: order.start, duration: order.duration,
+      opponent: order.opponent || "", minutes: order.minutes || order.duration * 60,
+      style: order.style || "", format: order.format || "", ntrp: order.ntrp || "",
       total: q.total, lightFee: q.lightFee, pin: pinFor(id), scanned: false, status: "booked",
       created: Date.now(), pointsAwarded: pts, payLabel, setting: f.setting
     });
@@ -997,6 +1023,7 @@ function onClick(e) {
   const el = e.target.closest("[data-act]");
   if (!el) return;
   const act = el.dataset.act;
+  if (typeof playClick === "function" && playClick(act, el)) return;
   if (act === "filter") { state.filter = el.dataset.filter; render(); }
   else if (act === "toggle-member") {
     if (el.type === "checkbox") state.member = el.checked;
@@ -1159,6 +1186,10 @@ function onInput(e) {
       map.insertAdjacentHTML("beforeend", mapSVG(list) + `<p class="meta" style="padding:0 14px 14px">Pins sit on OpenStreetMap coordinates. Enrolled courts use the neighborhood you pick.</p>`);
     }
   }
+  if (e.target.form && (e.target.form.id === "askform" || e.target.form.id === "coachform") && e.target.tagName !== "TEXTAREA") {
+    readPlayForms();
+    render();
+  }
   if (e.target.name === "date" && e.target.value && e.target.value !== state.date) {
     state.date = e.target.value;
     state.pick = null;
@@ -1190,6 +1221,19 @@ function selftest() {
   ok(a === b && (a === "open" || a === "taken"), "occupancy is stable");
   ok(esc(`<&>"'`) === "&lt;&amp;&gt;&quot;&#39;", "escape");
   ok(640 + 50 + 120 >= 800 && 640 + 50 < 800, "one hour plus a scan crosses Advantage");
+  const ask = parseAsk("I want to hit for 90 min on Monday between 2pm and 5pm in central park, find me a competitive player for singles that also wants to hit from the baseline", 4);
+  ok(ask.minutes === 90 && ask.dow === 1 && ask.start === 14 && ask.end === 17, "Central Park sentence: 90 min Monday 2–5");
+  ok(ask.format === "singles" && ask.style === "baseline" && ask.facilityId === "grant-park" && /Central Park/.test(ask.placeNote), "singles baseline, Grant Park stand-in");
+  const grant = parseAsk("Baseline singles at Grant Park Tuesday 6pm to 8pm", 4);
+  ok(grant.facilityId === "grant-park" && grant.dow === 2 && grant.start === 18 && grant.end === 20, "Grant Park Tuesday evening");
+  const hits = askHits(ask);
+  ok(hits.length >= 1 && hits[0].player.ntrp === 4 && hits.every((h) => h.player.styles.includes("baseline") && h.player.formats.includes("singles")), "baseline singles near 4.0");
+  const volley = parseCoachAsk("I want to learn to hit a backhand volley");
+  ok(volley.goal === "shot" && volley.shot === "Backhand volley", "coach sentence: backhand volley");
+  const over = parseCoachAsk("I want to win the over 40 event in my area");
+  ok(over.goal === "event" && over.event === "Over 40", "coach sentence: over 40");
+  const coachPick = rankCoaches(Object.assign(blankCoach(), over));
+  ok(coachPick[0].coach.events.includes("Over 40"), "over 40 ranks an event coach first");
   return out;
 }
 
